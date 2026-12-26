@@ -1,16 +1,17 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
+LDLIBS = -lm
 
 SOURCES = src/main.c \
           src/token.c \
           src/lexer.c \
           src/ast.c \
-          src/parser.c
+          src/parser.c \
+          src/type.c \
+          src/symbol_table.c \
+          src/semantic.c
 
-HEADERS = include/token.h \
-          include/lexer.h \
-          include/ast.h \
-          include/parser.h
+HEADERS = $(wildcard include/*.h)
 
 ifeq ($(OS),Windows_NT)
 	TARGET = build/py2c.exe
@@ -30,7 +31,7 @@ all: $(TARGET)
 
 $(TARGET): $(SOURCES) $(HEADERS)
 	$(MKDIR)
-	$(CC) $(CFLAGS) $(SOURCES) -o $(TARGET)
+	$(CC) $(CFLAGS) $(SOURCES) -o $(TARGET) $(LDLIBS)
 
 run: $(TARGET)
 	$(RUN_CMD)

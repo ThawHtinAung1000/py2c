@@ -4,6 +4,7 @@
 #include "token.h"
 #include "ast.h"
 #include "parser.h"
+#include "semantic.h"
 
 static char *read_file(const char *filename)
 {
@@ -55,9 +56,11 @@ static char *read_file(const char *filename)
     return buffer;
 }
 
+
 int main(int argc, char *argv[])
 {
     if (argc != 2) {
+
         fprintf(
             stderr,
             "Usage: %s <python-file>\n",
@@ -70,23 +73,29 @@ int main(int argc, char *argv[])
     char *source = read_file(argv[1]);
 
     if (source == NULL) {
+
         fprintf(stderr, "Failed to read source\n");
 
         return EXIT_FAILURE;
     }
 
     /* Stage 1: Lexical Analysis */
+
     Lexer lexer;
+
     lexer_init(&lexer, source);
 
     /* Stage 2: Syntax Analysis */
+
     Parser parser;
+
     parser_init(&parser, &lexer);
 
     ASTNode *program = parser_parse(&parser);
 
     if (program == NULL || parser.had_error) {
-        fprintf(stderr, "Parsing failed.\n");
+
+        fprintf(stderr, "Syntax analysis failed\n");
 
         parser_destroy(&parser);
         free(source);
@@ -94,15 +103,52 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    printf("Syntax analysis successful.\n\n");
+    printf("Syntax analysis successful.\n");
 
-    printf("Abstract Syntax Tree\n");
-    printf("====================\n");
+    /* Stage 3: Semantic Analysis */
+
+    SemanticAnalyzer semantic;
+
+    semantic_init(&semantic);
+
+    bool success = semantic_analyze(
+        &semantic,
+        program
+    );
+
+    if (!success) {
+
+        fprintf(
+            stderr,
+            "Semantic analysis failed: %d error(s)\n",
+            semantic.error_count
+        );
+
+        semantic_destroy(&semantic);
+        parser_destroy(&parser);
+        free(source);
+
+        return EXIT_FAILURE;
+    }
+
+    printf("Semantic analysis successful.\n");
+
+    printf("\nAnnotated Abstract Syntax Tree\n");
+    printf("==============================\n");
 
     ast_print(program, 0);
 
-    /* Release memory */
+    printf("\nGlobal Symbol Table\n");
+    printf("===================\n");
+
+    symbol_table_print(&semantic.symbols);
+
+    /* Release all resources */
+
+    semantic_destroy(&semantic);
+
     parser_destroy(&parser);
+
     free(source);
 
     return EXIT_SUCCESS;

@@ -3,6 +3,7 @@
 #define AST_H
 
 #include "token.h"
+#include "type.h"
 
 /* Types of AST nodes */
 typedef enum {
@@ -40,16 +41,13 @@ typedef struct ASTNode ASTNode;
 
 struct ASTNode {
     ASTNodeType type;
-
     Token token;
-
+    DataType inferred_type;
     ASTNode *left;
     ASTNode *right;
     ASTNode *third;
-
     ASTNode *children;
     ASTNode *next;
-
     /* Used for memory management */
     ASTNode *allocated_next;
 };
