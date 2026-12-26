@@ -1,8 +1,9 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include "lexer.h"
 #include "token.h"
+#include "ast.h"
+#include "parser.h"
 
 static char *read_file(const char *filename)
 {
@@ -69,39 +70,40 @@ int main(int argc, char *argv[])
     char *source = read_file(argv[1]);
 
     if (source == NULL) {
-        fprintf(stderr, "Failed to read source file\n");
+        fprintf(stderr, "Failed to read source\n");
+
         return EXIT_FAILURE;
     }
 
+    /* Stage 1: Lexical Analysis */
     Lexer lexer;
-
     lexer_init(&lexer, source);
 
-    printf("%-5s %-7s %-18s %s\n",
-           "LINE",
-           "COLUMN",
-           "TOKEN",
-           "LEXEME");
+    /* Stage 2: Syntax Analysis */
+    Parser parser;
+    parser_init(&parser, &lexer);
 
-    printf("------------------------------------------\n");
+    ASTNode *program = parser_parse(&parser);
 
-    int status = EXIT_SUCCESS;
+    if (program == NULL || parser.had_error) {
+        fprintf(stderr, "Parsing failed.\n");
 
-    while (1) {
-        Token token = lexer_next_token(&lexer);
+        parser_destroy(&parser);
+        free(source);
 
-        token_print(token);
-
-        if (token.type == TOKEN_ERROR) {
-            status = EXIT_FAILURE;
-            break;
-        }
-
-        if (token.type == TOKEN_EOF)
-            break;
+        return EXIT_FAILURE;
     }
 
+    printf("Syntax analysis successful.\n\n");
+
+    printf("Abstract Syntax Tree\n");
+    printf("====================\n");
+
+    ast_print(program, 0);
+
+    /* Release memory */
+    parser_destroy(&parser);
     free(source);
 
-    return status;
+    return EXIT_SUCCESS;
 }

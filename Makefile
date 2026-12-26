@@ -1,8 +1,16 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
 
-SOURCES = src/main.c src/lexer.c src/token.c
-HEADERS = include/lexer.h include/token.h
+SOURCES = src/main.c \
+          src/token.c \
+          src/lexer.c \
+          src/ast.c \
+          src/parser.c
+
+HEADERS = include/token.h \
+          include/lexer.h \
+          include/ast.h \
+          include/parser.h
 
 ifeq ($(OS),Windows_NT)
 	TARGET = build/py2c.exe

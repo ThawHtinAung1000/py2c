@@ -1,0 +1,66 @@
+program            = { statement } EOF ;
+
+statement          = assignment
+                   | expression NEWLINE
+                   | if_statement
+                   | while_statement
+                   | for_statement
+                   | function_def
+                   | return_statement
+                   | break_statement
+                   | continue_statement
+                   | pass_statement ;
+
+assignment         = IDENTIFIER "=" expression NEWLINE ;
+
+if_statement       = "if" expression ":" block
+                     { "elif" expression ":" block }
+                     [ "else" ":" block ] ;
+
+while_statement    = "while" expression ":" block ;
+
+for_statement      = "for" IDENTIFIER "in" expression ":" block ;
+
+function_def       = "def" IDENTIFIER "(" [ parameters ] ")" ":" block ;
+
+parameters         = IDENTIFIER { "," IDENTIFIER } ;
+
+return_statement   = "return" [ expression ] NEWLINE ;
+
+break_statement    = "break" NEWLINE ;
+continue_statement = "continue" NEWLINE ;
+pass_statement     = "pass" NEWLINE ;
+
+block              = NEWLINE INDENT statement { statement } DEDENT ;
+
+expression         = logical_or ;
+
+logical_or         = logical_and { "or" logical_and } ;
+
+logical_and        = logical_not { "and" logical_not } ;
+
+logical_not        = "not" logical_not | comparison ;
+
+comparison         = addition { comparison_op addition } ;
+
+comparison_op      = "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" ;
+
+addition           = term { ( "+" | "-" ) term } ;
+
+term               = unary { ( "*" | "/" | "//" | "%" ) unary } ;
+
+unary              = ( "+" | "-" ) unary | power ;
+
+power              = primary [ "**" unary ] ;
+
+primary            = INTEGER
+                   | FLOAT
+                   | STRING
+                   | "True"
+                   | "False"
+                   | postfix_ident
+                   | "(" expression ")" ;
+
+postfix_ident      = IDENTIFIER [ "(" [ arguments ] ")" ] ;
+
+arguments          = expression { "," expression } ;

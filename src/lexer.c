@@ -250,9 +250,6 @@ static void consume_newline(Lexer *lexer)
 
         if (peek(lexer) == '\n') {
             advance(lexer);
-        } else {
-            lexer->line++;
-            lexer->column = 1;
         }
     } else {
         advance(lexer);
@@ -279,7 +276,6 @@ static bool scan_indentation(Lexer *lexer, Token *token)
         return true;
     }
 
-    // Ignore blank lines and comment-only lines.
     if (peek(lexer) == '\n' ||
         peek(lexer) == '\r' ||
         peek(lexer) == '#' ||
@@ -295,7 +291,6 @@ static bool scan_indentation(Lexer *lexer, Token *token)
         lexer->indent_stack[lexer->indent_top];
 
     if (indentation > current_indent) {
-
         if (lexer->indent_top >= MAX_INDENT_DEPTH - 1) {
             *token = error_token(
                 lexer,
@@ -314,7 +309,6 @@ static bool scan_indentation(Lexer *lexer, Token *token)
     }
 
     if (indentation < current_indent) {
-
         int target = lexer->indent_top;
 
         while (target > 0 &&
@@ -354,16 +348,13 @@ Token lexer_next_token(Lexer *lexer)
     while (true) {
         mark_start(lexer);
 
-        // Emit remaining DEDENT tokens.
         if (lexer->pending_dedents > 0) {
             lexer->pending_dedents--;
 
             return make_token(lexer, TOKEN_DEDENT);
         }
 
-        // Handle end of source.
         if (is_at_end(lexer)) {
-
             if (lexer->paren_depth > 0) {
                 return error_token(
                     lexer,
@@ -386,9 +377,7 @@ Token lexer_next_token(Lexer *lexer)
             return make_token(lexer, TOKEN_EOF);
         }
 
-        // Process indentation outside parentheses.
         if (lexer->at_line_start) {
-
             if (lexer->paren_depth == 0) {
                 Token token;
 
@@ -402,13 +391,11 @@ Token lexer_next_token(Lexer *lexer)
 
         char c = peek(lexer);
 
-        // Ignore horizontal whitespace.
         if (c == ' ' || c == '\t') {
             advance(lexer);
             continue;
         }
 
-        // Ignore comments.
         if (c == '#') {
             skip_comment(lexer);
             continue;
@@ -416,7 +403,6 @@ Token lexer_next_token(Lexer *lexer)
 
         mark_start(lexer);
 
-        // Process line endings.
         if (c == '\n' || c == '\r') {
             consume_newline(lexer);
 
@@ -437,21 +423,16 @@ Token lexer_next_token(Lexer *lexer)
 
         lexer->line_has_token = true;
 
-        // Identifiers and keywords.
         if (is_alpha(c))
             return scan_identifier(lexer);
 
-        // Numeric literals.
         if (is_digit(c))
             return scan_number(lexer);
 
-        // String literals.
         if (c == '"' || c == '\'')
             return scan_string(lexer, c);
 
-        // Operators and delimiters.
         switch (c) {
-
             case '+':
                 return make_token(lexer, TOKEN_PLUS);
 
